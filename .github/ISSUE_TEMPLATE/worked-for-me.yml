@@ -1,0 +1,22 @@
+name: "It worked for me"
+description: "A chapter's example (or advice) did what the chapter said it would. This grades the chapter's outcome (docs/outcomes.md)."
+labels: ["worked-for-me"]
+body:
+  - type: dropdown
+    id: chapter
+    attributes:
+      label: Chapter
+      options: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "A", "B"]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Book version
+      description: "The release tag you read, for example v0.1.0."
+  - type: textarea
+    id: what
+    attributes:
+      label: "What did you do, and what happened?"
+    validations:
+      required: true
