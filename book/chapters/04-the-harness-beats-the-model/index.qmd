@@ -25,7 +25,7 @@ That supports the chapter's argument once the term is defined. Swapping the inne
 
 **The reporting rule this chapter follows.** Every harness-against-model difference the chapter reports from our fleet sits next to the rerun variance of the same configuration, measured on the same cases, with both dated. A difference that is smaller than the rerun variance is reported as no difference. `[LAB 1]` measures it: https://github.com/shannonlowder/agent-fleet-factory/issues/1. Until it does, the chapter claims no number.
 
-`[PLAN]` Does the title *The harness beats the model* still fit once the term is defined? The study gives no evidence against the outer layer, but the chapter can't claim "beats" until Lab 1 shows a difference larger than a rerun. That decision is the author's.
+**The title stays** (Shannon, 2026-11-29: "Keep it"). The study gives no evidence against the outer layer. "Beats" is a claim the chapter has to earn with a difference larger than a rerun, from Lab 1.
 
 ## Bullets available now
 - Definition: see the section above (06).
