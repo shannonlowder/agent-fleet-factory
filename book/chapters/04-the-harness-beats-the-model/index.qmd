@@ -6,8 +6,29 @@ Draft brief, tier C: skeleton. Bullets and references compiled from source discu
 
 **Outcome (draft, #2):** show that a harness change beats a model change for a given task, and pick the cheapest model that passes. Check: a naive vs an adjusted harness over the same cases; the report names the winner.
 
+## What this chapter means by "harness" (draft, issue 66)
+
+*(Claude's framing of Shannon's definition, keep or cut.)* Shannon's definition (06): "harness is the coding agent, agent loop or orchestrator (it's the wrapper around your workflow and prompts and tools)". The chapter splits that into two layers:
+
+- **The inner layer, the scaffold.** The coding agent's own loop: its system prompt, the tools it can call, and how it feeds tool output back and trims its context. Claude Code, OpenCode and mini-SWE-agent are scaffolds.
+- **The outer layer, the factory harness.** The workflow the loop runs inside: the stage order, the mechanical gates (CI, tests, protected paths, the grant guard), each agent's identity and grants, and the outcome checks that grade a run after it finishes. This is the layer the chapter argues for. In our fleet it is the Argo workflows and their checks, not the coding agent.
+
+Other books use the word differently. Liu and Han's "harness" is the inner layer only (below). Lanham's *AI Agents in Action*, 2nd ed. (Manning, 2026), uses it for "metacognition harnesses", which are agent application code, read from the retailer listing only (see [the landscape page](https://github.com/shannonlowder/agent-fleet-factory/blob/main/docs/landscape.md)).
+
+**What the scaffold study shows, and what it doesn't.** Liu and Han, *What Does a Harness Buy? Tokens, Mostly* (arXiv 2610.04433, v2 2026-11-18; read 2026-11-29 at the abstract and HTML pages; official). They ran seven models in three scaffolds (Claude Code, mini-SWE-agent, OpenCode) on SWE-bench Verified and two benchmarks of other kinds, with reruns.
+- No scaffold led across models.
+- Where the data could bound the difference between two scaffolds, the bound was 2 to 5 points.
+- A scaffold swap changed about as many task outcomes as a rerun of the same scaffold.
+- Their conclusion: "a harness difference should be reported next to a rerun."
+
+That supports the chapter's argument once the term is defined. Swapping the inner layer alone buys little, so the gains have to come from the outer layer, or from the model. The paper doesn't test the outer layer, and it doesn't compare a harness change against a model change. Those are this chapter's claims, and they need our own measurements.
+
+**The reporting rule this chapter follows.** Every harness-against-model difference the chapter reports from our fleet sits next to the rerun variance of the same configuration, measured on the same cases, with both dated. A difference that is smaller than the rerun variance is reported as no difference. `[LAB 1]` measures it: https://github.com/shannonlowder/agent-fleet-factory/issues/1. Until it does, the chapter claims no number.
+
+**The title stays** (Shannon, 2026-11-29: "Keep it"). The study gives no evidence against the outer layer. "Beats" is a claim the chapter has to earn with a difference larger than a rerun, from Lab 1.
+
 ## Bullets available now
-- Definition: "harness is the coding agent, agent loop or orchestrator (it's the wrapper around your workflow and prompts and tools)" (06).
+- Definition: see the section above (06).
 - The yardstick: a harness "should MAXIMIZE agency, and MINIMIZE the cognitive load of the human. everything less than that shows the harness has room for improvement (and self-improvement!)" (01).
 - Tests and measurements "must be a part of the harness" (01).
 - Encode preferences so the model can't ignore them. This answers the vendor's advice to delete hooks that only encode preferences: "the trick with a good framework is to encode your preferences in a way the model can't ignore" (03).
@@ -20,9 +41,11 @@ Draft brief, tier C: skeleton. Bullets and references compiled from source discu
 ## Placeholders (most of the chapter)
 - `[RESEARCH]` "Shannon's harness research" (ToC v2). It isn't in the sources 01–08 discussions; point to where it lives.
 - `[LAB 50]` The bad-guidance lab (03): plant bad guidance in the base prompt and measure which parts are bad: https://github.com/shannonlowder/agent-fleet-factory/issues/50
+- `[LAB 1]` Model-held against code-held control flow, with rerun variance beside every difference: https://github.com/shannonlowder/agent-fleet-factory/issues/1
 - `[RESEARCH]` Source 11 (METR scaffold sensitivity, Vivaria vs Inspect), source 12 (DORA: the system, not the model, decides results), source 09 (the repo instruction file as a prompt-side control to contrast with), source 10 (MAST FC1: loop limits and exit criteria).
 
 ## References
+- Liu and Han, *What Does a Harness Buy? Tokens, Mostly* (arXiv 2610.04433, v2 2026-11-18; arXiv non-exclusive licence, so quoted briefly only): https://arxiv.org/abs/2610.04433
 - Claude Code best practices (living page; date it): https://code.claude.com/docs/en/best-practices
 - HumanLayer, *12-Factor Agents* (own your prompts, own your control flow): https://github.com/humanlayer/12-factor-agents
 - Your notes: `vault: ideas/book-sources/discussions/03-claude-code-best-practices`, `vault: ideas/book-sources/discussions/06-12-factor-agents`, `vault: ideas/book-sources/discussions/07-owasp-agentic-top10`
