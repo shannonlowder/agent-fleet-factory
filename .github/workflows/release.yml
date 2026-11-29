@@ -11,13 +11,12 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Landscape page searched within 30 days
         # docs/sourcing.md rule 6: re-search the landscape before each release (issue 67).
         run: python3 scripts/check_landscape_date.py
 
-      - uses: quarto-dev/quarto-actions/setup@v2
+      - uses: quarto-dev/quarto-actions/setup@8a96df13519ee81fd526f2dfca5962811136661b # v2
         with:
           tinytex: true
         env:
