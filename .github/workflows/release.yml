@@ -6,12 +6,18 @@ on:
 
 permissions:
   contents: write
+  # The release report reads reader signals, merged PRs and the examples run (issue 24).
+  issues: read
+  pull-requests: read
+  actions: read
 
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the previous tag's date starts the review period
 
       - name: Landscape page searched within 30 days
         # docs/sourcing.md rule 6: re-search the landscape before each release (issue 67).
@@ -34,6 +40,16 @@ jobs:
           cd ../..
           mv site.zip book/_book/site.zip
 
+      - name: Release report (chapter grades, reach, author review)
+        # Issue 24: anything unreadable is reported as unknown, never as zero.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prev="$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || true)"
+          since="$( [ -n "$prev" ] && git log -1 --format=%cs "$prev" || git log --reverse --format=%cs | head -1 )"
+          python3 scripts/release_report.py --repo "$GITHUB_REPOSITORY" --since "$since" --out release-report.md
+          cat release-report.md >> "$GITHUB_STEP_SUMMARY"
+
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -47,4 +63,4 @@ jobs:
           shopt -s nullglob
           assets=(book/_book/*.pdf book/_book/*.epub book/_book/site.zip)
           gh release create "$TAG" "${assets[@]}" \
-            --title "$TAG" --generate-notes "${flags[@]}"
+            --title "$TAG" --notes-file release-report.md --generate-notes "${flags[@]}"
