@@ -316,11 +316,10 @@ def decided(decides: list[dict]) -> float | None:
 def chapter_metrics(art: str, evs: list[dict], final: str | None, text_for=added_text) -> dict:
     evs = sorted(evs, key=lambda e: e["at"])
     decides = [e for e in evs if e["event"] == "decide"]
-    claims = claims_mod.counts(final) if final else None
     m = {"artifact": art, "events": dict(sorted(Counter(e["event"] for e in evs).items())),
          "decided": decided(decides), "decisions": len(decides),
          "decisions_relayed": sum(1 for e in decides if e.get("relayed_by")), "words": None, "final_words": None,
-         "value_source": claims,
+         "value_source": None,
          "sources": {"rebuilt": 0, "private": 0, "missing_commit": 0, "hash_mismatch": 0}}
     path = art.split(":", 1)[1]
     srcs, gens = [], []
@@ -349,7 +348,31 @@ def chapter_metrics(art: str, evs: list[dict], final: str | None, text_for=added
             cls = attribute_words(final, [(h, t) for _, _, h, t in srcs],
                                   bool(gens) and all(g["link"] == "recorded" for g in gens))
             m["words"] = {k: round(cls.count(k) / fw, 4) for k in WORD_CLASSES}
+            m["value_source"] = claims_mod.counts(final, own_wording(final, cls))
+        else:
+            m["value_source"] = claims_mod.counts(final)
     return m
+
+
+def own_wording(final: str, cls: list[str]):
+    """own_share(line, sentence) for claims.claims: the share of the sentence's words classed `expressed`.
+    words() never joins tokens across a newline, so each line's words are a contiguous run of the final's words."""
+    starts, pos = {}, 0
+    for n, line in enumerate(final.splitlines(), 1):
+        starts[n] = pos
+        pos += len(words(line))
+    lines = final.splitlines()
+
+    def share(n: int, sentence: str) -> float | None:
+        if n not in starts:
+            return None
+        lw, sw = words(lines[n - 1]), words(sentence)
+        for i in range(len(lw) - len(sw) + 1):
+            if sw and lw[i:i + len(sw)] == sw:
+                part = cls[starts[n] + i:starts[n] + i + len(sw)]
+                return part.count("expressed") / len(part)
+        return None
+    return share
 
 
 def report(events: list[dict], arts: list[str], read_final=None, text_for=added_text) -> dict:

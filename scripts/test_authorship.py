@@ -118,6 +118,14 @@ class TestReport(unittest.TestCase):
         self.assertIsNone(rep["chapters"]["book:book/chapters/02-y/index.qmd"]["words"])
         self.assertEqual(rep["book"]["words"], c["words"])
 
+    def test_own_wording_maps_sentences_to_word_classes(self):
+        final = "# Title\nThe gate ran 300 times. A model wrote 12 lines.\n"
+        cls = ["generated"] + ["expressed"] * 5 + ["generated"] * 5          # title, his sentence, the model's
+        share = A.own_wording(final, cls)
+        self.assertEqual(share(2, "The gate ran 300 times."), 1.0)
+        self.assertEqual(share(2, "A model wrote 12 lines."), 0.0)
+        self.assertIsNone(share(9, "No such line."))
+
     def test_book_counts_one_decision_per_pr_action(self):
         evs = [ev(i, event="decide", kind="approve", actor="shannon", pr="r#1",
                   artifact=f"book:book/chapters/0{i}-x/index.qmd") for i in (1, 2, 3)]

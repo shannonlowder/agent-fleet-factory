@@ -62,6 +62,18 @@ class TestClaims(unittest.TestCase):
         self.assertEqual(set(n), set(C.CLASSES))
         self.assertEqual(sum(n.values()), len(self.found))
 
+    def test_own_wording_moves_only_unsourced_claims(self):
+        mine = lambda line, sentence: 1.0                       # noqa: E731 - every word is the author's
+        joined = {c["text"]: c for c in C.claims(DOC, mine)}
+        bare = next(c for t, c in joined.items() if t.startswith("A bare figure"))
+        self.assertEqual((bare["class"], bare["rule"]), ("first_party", C.OWN_RULE))
+        unclear = next(c for t, c in joined.items() if t.startswith('Tests "must'))
+        self.assertEqual(unclear["class"], "unclear")                  # never resolved by wording
+        ext = next(c for t, c in joined.items() if t.startswith("A rule from the vendor"))
+        self.assertEqual(ext["class"], "external")
+        half = {c["text"]: c for c in C.claims(DOC, lambda l, s: 0.4)}
+        self.assertEqual(next(c for t, c in half.items() if t.startswith("A bare figure"))["class"], "unsourced")
+
     def test_reference_numbers_are_not_quantities(self):
         self.assertFalse(C.is_claim("See issue 66 and #12 in chapter 4 (06)."))
         self.assertTrue(C.is_claim("It took 35 seconds."))

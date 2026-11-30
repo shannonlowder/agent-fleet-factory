@@ -21,8 +21,9 @@ lead-in line and its list): a line that cites a study, then a list of what the s
 
 `unclear` keeps the figure honest. A reader who resolves one can say so in an issue.
 
-Known limit: prose the author wrote himself, with no source named, counts as unsourced even when it reports his
-own experience. The authorship ledger knows which words are his; joining the two is the next step.
+Joined to the authorship ledger (scripts/authorship.py): an unsourced claim whose words are mostly the author's own
+wording is first-party, because he wrote it from his own experience. Run alone, this script can't see the ledger,
+so such claims stay unsourced here; the report applies the join.
 
   claims.py CHAPTER.qmd [--json]     list the claims and their classes
 """
@@ -129,9 +130,18 @@ SOURCED = ("marked official", "marked observed", "links outside the author's rep
            "cites a source page or paper", "points into the author's repositories or notes")
 
 
-def claims(text: str) -> list[dict]:
-    """Every claim with its class. An unsourced claim inherits the source of its block's first sentence when that
-    sentence names one: a lead line that cites a study, then a list of what the study found."""
+OWN_WORDING = 0.5        # an unsourced claim at least this much in the author's own wording is first-party
+OWN_RULE = "the author's own wording (authorship ledger)"
+
+
+def claims(text: str, own_share=None) -> list[dict]:
+    """Every claim with its class. An unsourced claim inherits the source of the nearest sourced sentence before it
+    in the same block: a lead line that cites a study, then a list of what the study found.
+
+    own_share(line, sentence) -> the share of the sentence's words the authorship ledger classes as the author's
+    own wording (`expressed`), or None when it can't tell. A still-unsourced claim with a share of at least
+    OWN_WORDING is first-party: he wrote it himself, so it reports his experience. Only unsourced claims move;
+    a sourced or unclear claim never does."""
     out, last = [], {}                      # last: block -> the latest sourced class seen in it
     for n, s, b in units(text):
         c, r = classify(s)
@@ -139,14 +149,19 @@ def claims(text: str) -> list[dict]:
             last[b] = c
         elif c == "unsourced" and r.startswith("nothing") and b in last:
             c, r = last[b], "follows a sourced sentence in the same block"
-        if is_claim(s):
-            out.append({"line": n, "class": c, "rule": r, "text": s[:160]})
+        if not is_claim(s):
+            continue
+        if c == "unsourced" and r.startswith("nothing") and own_share:
+            share = own_share(n, s)
+            if share is not None and share >= OWN_WORDING:
+                c, r = "first_party", OWN_RULE
+        out.append({"line": n, "class": c, "rule": r, "text": s[:160]})
     return out
 
 
-def counts(text: str) -> dict[str, int]:
+def counts(text: str, own_share=None) -> dict[str, int]:
     out = {c: 0 for c in CLASSES}
-    for c in claims(text):
+    for c in claims(text, own_share):
         out[c["class"]] += 1
     return out
 
