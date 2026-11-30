@@ -168,6 +168,20 @@ def append(private_events: list[dict], log: str = LOG) -> int:
     return len(new)
 
 
+def text_only(gh_json):
+    """Wrap the emitter's GitHub reader so a file that isn't UTF-8 text (compiled bytecode, an image) counts as
+    having no text, like a missing file, instead of crashing the whole pull. Authorship is about prose and code."""
+    def wrapped(path, *args, **kwargs):
+        try:
+            return gh_json(path, *args, **kwargs)
+        except UnicodeDecodeError:
+            if kwargs.get("raw") or (len(args) > 1 and args[1]):
+                print(f"skipped, not UTF-8 text: {path.split('?')[0]}", file=sys.stderr)
+                return None
+            raise
+    return wrapped
+
+
 def pull(emitter_dir: str, branch: str = "main", log: str = LOG, repo: str = "shannonlowder/agent-fleet-factory") -> int:
     """Run the author's private emitter (book_emit.py in `emitter_dir`) and append its events, projected.
 
@@ -176,6 +190,7 @@ def pull(emitter_dir: str, branch: str = "main", log: str = LOG, repo: str = "sh
     sys.path.insert(0, os.path.abspath(os.path.expanduser(emitter_dir)))
     import backfill_screen  # noqa: E402  (private, in emitter_dir)
     import book_emit  # noqa: E402
+    book_emit.gh_json = text_only(book_emit.gh_json)
     bundle = book_emit.fetch(repo, branch)
     sessions = book_emit.book_sessions(repo, ["~/.claude/projects"], book_emit.earliest_action(bundle))
     events, _ignored, _warnings, _gaps = book_emit.plan(bundle, ["shannonlowder"], [], sessions=sessions,
