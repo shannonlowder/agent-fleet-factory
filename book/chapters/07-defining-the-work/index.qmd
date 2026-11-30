@@ -223,4 +223,4 @@ OWASP Top 10 for Agentic Applications 2026 (ASI01, goal hijack): https://genai.o
 ⁠
 
 
-Your notes: [[…/book-sources/discussions/01-anthropic-building-effective-agents]], [[…/book-sources/discussions/05-google-agents-companion]], [[…/book-sources/discussions/06-12-factor-agents]], [[…/book-sources/discussions/07-owasp-agentic-top10]]
+Your notes: `vault: ideas/book-sources/discussions/01-anthropic-building-effective-agents`, `vault: ideas/book-sources/discussions/05-google-agents-companion`, `vault: ideas/book-sources/discussions/06-12-factor-agents`, `vault: ideas/book-sources/discussions/07-owasp-agentic-top10`
