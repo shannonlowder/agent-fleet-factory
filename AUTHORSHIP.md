@@ -8,6 +8,22 @@ Here's the split:
 - **I contribute.** My answers to interview questions, my revision notes, my data, my mistakes.
 - **The tooling drafts, checks and builds.** Drafts from my notes, checks of claims against their sources, voice checks, the site, the PDF and the EPUB.
 
-**Planned, not built yet ([issue 8](https://github.com/shannonlowder/agent-fleet-factory/issues/8)):** every one of those events will land in an authorship ledger, with the numbers published with every build. That covers how much was decided by me, how much of the final text came from me, and where each claim's value comes from: my own data, an external source, or the model alone. Appendix A will walk through it.
+**The ledger.** Every one of those events lands in an authorship ledger. [`authorship/log.jsonl`](authorship/log.jsonl) is its public copy for this book: one line per event, hash-chained so an edit or deletion shows. It holds no text. A commit's line holds the sha256 of the lines that commit added, so you can rebuild the text from git and check it. My notes and messages to the tooling stay private, so their lines carry no hash.
+
+Every build recomputes the numbers with [`scripts/authorship.py`](scripts/authorship.py) (Apache-2.0) and publishes `report.json` as a build artifact. For each chapter and for the whole book, it reports:
+
+- **decided:** the share of recorded decisions that were mine;
+- **words:** each word of the chapter as it stands, classed as expressed (my wording), paraphrased, generated, or unattributed;
+- **value source:** whether each claim comes from my own data, an external source, or the model alone.
+
+A chapter with no events fails the build.
+
+As of 2026-11-30 (*observed*), the whole book reads like this:
+
+- **Decided:** 100% of 44 recorded decisions were mine, and Claude carried out 9 of them on my instruction. That 100% is high for a reason: the choices a model makes while drafting aren't recorded as decisions yet.
+- **Words:** 24% of the words are mine, 76% generated. Almost all of my share is chapter 7, which I wrote; the other chapters are still drafts the tooling wrote from my briefs.
+- **Value source:** not measured yet. No claims check has run.
+
+**What you can't recompute here.** Credit from my private notes is counted in my private ledger and left out of this report, so the `expressed` share here can only be lower than the true figure. The report lists each gap. Words I gave as answers or dictation that shaped a draft aren't credited yet either ([issue 8](https://github.com/shannonlowder/agent-fleet-factory/issues/8)). Appendix A will walk through all of it.
 
 If a number in that ledger ever looks bad, you'll see it. That's the point.
