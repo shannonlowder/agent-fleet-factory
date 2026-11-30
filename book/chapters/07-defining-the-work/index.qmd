@@ -13,7 +13,7 @@ But first, let’s talk about the patterns I use when breaking down the work.
 The pattern
 
 
-Define work at the lowest level it can be defined: “triage an issue” or “make a code change”, not “a software developer” (01).  I’m not a software developer, but I regularly take on the role.  So, using the software development factory is the most familiar workflow I can build on. 
+Define work at the lowest level it can be defined: “triage an issue” or “make a code change”, not “a software developer” (Shannon, 2026-11-12).  I’m not a software developer, but I regularly take on the role.  So, using the software development factory is the most familiar workflow I can build on. 
 
 
 At the beginning of development, we start from a business request; it can be a feature request or a bug report.  In Scrum, we would force the user request into the form “as an x I want to y, so that I can z”.  The reason we did that was to capture the details around the request that would help us understand what the user wanted to happen.  It also leads to defining the definition of done and acceptance criteria. Without those, how do we know whether we can close that request?
@@ -40,7 +40,7 @@ Yes, that’s the golden path.  And yes, it might look a little different from y
 So when I suggest you look at the lowest-level part of a process you can think of, I would have you look at triage, development, or review as the first process you try to develop.  Don’t try to make a single workflow that takes an issue from creation all the way to deploy.  There are too many paths to consider, and it’s too big to tackle at once.  Consider that whole process your epic.  You need to break it down into smaller chunks (stories or issues).
 
 
-The path belongs in code, not the model. A workflow “shouldn’t be a vibe”. The order is heuristic, then decision model, then LLM (01). OWASP calls the same idea Least-Agency (07).
+The path belongs in code, not the model. A workflow “shouldn’t be a vibe” (Shannon, 2026-11-12). The order is heuristic, then decision model, then LLM (Shannon's decision, 2026-10-17). OWASP calls the same idea Least-Agency (07).
 
 
 So what do I mean here?  Easy: think of any of those processes as a flowchart.  However you define that flowchart for your agent, it needs to be in code.  Code that you version control, test, deploy, etc., and no, a prompt isn’t what I’m meaning here.  Your code should be in a language to programmatically define, state, logic, flow control, etc.  I’m not going to prescribe a language or library here.  
@@ -115,7 +115,7 @@ Framing line: “Could an LLM follow a workflow, maybe, would it be repeatable a
 What I want to say here is: could you define this as a prompt? Sure. But then you have less control over HOW the LLM moves from one step to the next.  At the end of the day, the LLM is a fancy many-sided die.  Roll it once, get a number, roll it a second time, are you going to get that same number? Probably not.  Business processes cannot be built on odds.  Well, they could, but then that business isn’t going to last very long, now is it?
 
 
-Variable content, prescriptive method: “determining what files to change are variable – determining HOW to choose those files does not change very much with each issue” (01).
+Variable content, prescriptive method: “determining what files to change are variable – determining HOW to choose those files does not change very much with each issue” (Shannon, 2026-11-12).
 
 
 what I’m trying to say here is that the process of making a file edit is the same every time: you want to add, change, or delete text in a given file.  Where you want to make that change is a parameter. What you want to add or delete, and where you want to make that change, is a variable. 
@@ -124,28 +124,28 @@ what I’m trying to say here is that the process of making a file edit is the s
 The more prescriptive you can be on HOW to make that change, the less chance the LLM has to make a hallucinated edit.  And as you go from simple file edits to making changes that can impact your business, the less you want to rely on odds to see you through successfully, and the more you want CERTAINTY in those changes.
 
 
-The steps are decided when the process is defined, not at runtime: “the factory is your stated pattern; how can you build before you know what you are building?” (01)
+The steps are decided when the process is defined, not at runtime: “the factory is your stated pattern; how can you build before you know what you are building?” (Shannon, 2026-11-12)
 
 
 You want changes to your workflows to go through CICD like you do all your code changes. With that, you know exactly which version of your workflow made the change, and you also have measurements that can narrow down the problem when the workflow does something unexpected. You can trace your workflow just like code — eventually, you can do so by running your code in debug mode. Once you have that level of control, improvements to your process become surgical in precision.
 
 
-Dynamic for exploring, declared for relying: “as you need to rely on that workflow – vibes won't cut it” (04). Declared structure is what makes runs comparable: “otherwise how can you measure a good pass versus a bad pass?” (04)
+Dynamic for exploring, declared for relying: “as you need to rely on that workflow – vibes won't cut it” (Shannon, 2026-11-13). Declared structure is what makes runs comparable: “otherwise how can you measure a good pass versus a bad pass?” (Shannon, 2026-11-13)
 
 
 You can use a model to help you break down your process and even run early tests to see if you have enough of it defined to encode it in your agentic harness.  Consider those early runs exploratory — but the goal is to get to a versionable workflow as quickly as you can — again, consider the strengths of debug mode — the longer you stick with chat mode, the longer you go without precise measurements of exactly HOW the agent made the changes you asked it to make.
 
 
-Retry, step back, and restart from zero are three different moves, and the workflow definition names each one. A changed assumption is a step back, and “something the human decides if that is allowed or not” (01).
+Retry, step back, and restart from zero are three different moves, and the workflow definition names each one. A changed assumption is a step back, and “something the human decides if that is allowed or not” (Shannon, 2026-11-12).
 
 
 A ready work item needs at least two fields: what is requested, and acceptance criteria. Coach the reader to add more, saying why each earns its place (05, decision). Candidates: target area and a reproduction of the bugs.
 
 
-Untrusted becomes trusted: “initial issues are untrusted – but they work through workflows to become trusted” (06). Typed fields carry policy; prose is data (interview A4.2).
+Untrusted becomes trusted: “initial issues are untrusted – but they work through workflows to become trusted” (Shannon, 2026-11-14). Typed fields carry policy; prose is data (interview A4.2).
 
 
-Make values explicit, lightly: “if you can’t define what makes the process your way, then how do you expect a machine to replicate that?” (01). Value-driven development stays out of the weeds and may become its own book.
+Make values explicit, lightly: “if you can’t define what makes the process your way, then how do you expect a machine to replicate that?” (Shannon, 2026-11-12). Value-driven development stays out of the weeds and may become its own book.
 
 
 You are not starting from zero. Agentic workflows replace parts of a human process, so prioritize failures the process already knows (06).
@@ -170,7 +170,7 @@ How I decided, and what I gave up
 A deterministic readiness check finds that an acceptance section exists, not that it can be checked (05, Claude).
 
 
-An issue edited after it was promoted to trusted is a known gap, deferred past MVP: “valid, and we need to protect against that later” (06). Human teams catch the same failure at sprint demo day.
+An issue edited after it was promoted to trusted is a known gap, deferred past MVP: “valid, and we need to protect against that later” (Shannon, 2026-11-14). Human teams catch the same failure at sprint demo day.
 
 
 The factory has no estimate fields yet (cost, duration). Adding them would turn caps into a forecast that can be graded (05).
