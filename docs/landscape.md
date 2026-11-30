@@ -17,7 +17,7 @@ Today I share a link to one or more articles, sometimes my own posts, but each o
 - DeepLearning.AI *Agentic AI* (Andrew Ng). Patterns: reflection, tools, planning, multi-agent.
 
 **Software delivery with agents: the nearest neighbours**
-- ***Building the Agentic Software Factory***, Alex Merced and Benedikt Stemmildt (Packt, 2026-10-29, 338 pp.)†. **The closest match by name and scope.** It takes one developer's AI coding practice to a team-wide "software factory", through context engineering, AI-TDD, "The Complete Harness", "The Autonomy Spectrum", security and team operating models. Read from a retailer's listing and its table of contents only. The listing doesn't mention the authors' production data, agent identity, separation of duties, faked-work detection or reproducible environments.
+- ***Building the Agentic Software Factory***, Alex Merced and Benedikt Stemmildt (Packt, 2026-10-29, 338 pp.)†. **The closest match by name and scope.** It takes one developer's AI coding practice to a team-wide "software factory", through context engineering, AI-TDD, "The Complete Harness", "The Autonomy Spectrum", security and team operating models. Read from a retailer's listing and its table of contents only. Packt's site answered an automated read on 2026-11-30 with a human-verification check, so its own page wasn't read. The listing doesn't mention the authors' production data, agent identity, separation of duties, faked-work detection or reproducible environments.
 - *Agentic Engineering: Loops, Harnesses, and the Software Factory*, Addy Osmani (O'Reilly Early Release)†. The harness, multi-agent and long-running workflows, verification and review, and the costs of automation. Read from a retailer page only.
 - *Orchestrating AI Agents*, Yohan J. Rodríguez (Leanpub, 286 pp.). Claude Code, Codex, local models and MCP run as one system, through a control plane. Its worked example is Hermes (NousResearch hermes-agent), the same runtime our fleet ran before it moved to Argo workflows. Its contents cover:
   - budgets: per-task-class envelopes, cloud-versus-local break-even, showback;
@@ -32,7 +32,7 @@ Today I share a link to one or more articles, sometimes my own posts, but each o
 - *Agentic AI for DevOps Engineers*, Trevoir Williams (Packt, July 2026, 270 pp.)†.
   - Its eight chapters cover GenAI in pipelines, governance and enterprise readiness, agentic CI/CD failure triage and PR quality assessment, memory and MCP, and multi-agent incident response with agent observability.
   - A companion repo has C# agents for GitHub Actions.
-  - The chapter titles show no agent identity, separation of duties, faked-work detection, token budgets or reproducible environments. Read from a bookseller listing and the code repo, not Packt's page.
+  - The chapter titles show no agent identity, separation of duties, faked-work detection, token budgets or reproducible environments. Read from a bookseller listing and the code repo, not Packt's page. Packt's site answered an automated read on 2026-11-30 with a human-verification check, so the contents stay as listed until the book is bought.
 - *Agentic Software Development*, Caio Incau (Leanpub). The Claude ecosystem end to end, including chapters on multi-agent orchestration, agentic CI/CD, and security and governance. Single-vendor by design.
 - *AI Agents in Action*, 2nd ed., Micheal Lanham (Manning, June 2026, 392 pp.). Agents built as Python application code, on a five-layer model, including a new chapter on "metacognition harnesses". It uses "harness" in a different sense from ours.
 - *Agentic Continuous Delivery*, Michael Küsters (Leanpub, unpublished). Continuous-delivery discipline at agent speed, written so a coding agent can use it to review a repo.
@@ -47,7 +47,7 @@ Today I share a link to one or more articles, sometimes my own posts, but each o
 - METR, *Time Horizon 1.1* (2026-01-29). The infrastructure change accounts for "a relatively small share" of its trend.
 - Reward hacking in code generation: *HackTrace* (arXiv 2610.03055)† and *SpecBench* (arXiv 2605.21384)†. These are detection methods for training, not practitioner guidance.
 - Cloud Security Alliance, non-human identity governance for agentic AI (whitepaper, May 2026)†.
-- DORA: the latest report is *State of AI-assisted Software Development 2025*. DORA announced on 2026-09-03 that it will not publish a 2026 report, and is moving to qualitative research. We know this from LeadDev's report of the announcement (2026-10-26); the original LinkedIn post wasn't read.
+- DORA: the last annual report is *State of AI-assisted Software Development 2025*. DORA's site now lists the *ROI of AI-assisted Software Development* report (page last updated 2026-04-22) as its latest report. On 2026-09-03, DORA posted on LinkedIn that it "will not run an annual survey this year and will not publish a 2026 State of AI-assisted Software Development report". It says it has been doing more qualitative and observational research. (DORA's own post, read 2026-11-30; official. The post's date comes from its ID, because LinkedIn shows only "2mo". LeadDev reported it on 2026-10-26.)
 
 ## Where this book is different
 
