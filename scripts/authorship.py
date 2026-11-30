@@ -36,7 +36,8 @@ deletion or reordering shows up in `verify`.
         decided      the share of decisions the author made (recorded `decide` events)
         words        each word of the chapter as it is now: expressed (the author's wording), paraphrased,
                      generated, or unattributed. The four sum to 1. Never quote `expressed` alone.
-        value_source first-party, external or model-only claims, from a `claims` check; null until one runs
+        value_source how many claims are first-party, external, unsourced or unclear (scripts/claims.py, rerun on
+                     every build from the chapter's text)
       Null means not measurable, never zero.
 
 The word scoring is a copy of the private ledger's `attribute_words` (metric_version 4, MIN_RUN 6), run on the
@@ -53,6 +54,9 @@ import re
 import subprocess
 import sys
 from collections import Counter
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import claims as claims_mod  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOG = os.path.join(ROOT, "authorship", "log.jsonl")
@@ -312,7 +316,7 @@ def decided(decides: list[dict]) -> float | None:
 def chapter_metrics(art: str, evs: list[dict], final: str | None, text_for=added_text) -> dict:
     evs = sorted(evs, key=lambda e: e["at"])
     decides = [e for e in evs if e["event"] == "decide"]
-    claims = next((e["claims"] for e in reversed(evs) if e.get("claims")), None)
+    claims = claims_mod.counts(final) if final else None
     m = {"artifact": art, "events": dict(sorted(Counter(e["event"] for e in evs).items())),
          "decided": decided(decides), "decisions": len(decides),
          "decisions_relayed": sum(1 for e in decides if e.get("relayed_by")), "words": None, "final_words": None,
@@ -376,7 +380,8 @@ def report(events: list[dict], arts: list[str], read_final=None, text_for=added_
                  "decisions_relayed": sum(1 for e in uniq if e.get("relayed_by")),
                  "words": book_words,
                  "words_measured_chapters": sum(1 for c in chs.values() if c["words"]),
-                 "value_source": None},
+                 "value_source": None if not any(c["value_source"] for c in chs.values()) else
+                 {k: sum((c["value_source"] or {}).get(k, 0) for c in chs.values()) for k in claims_mod.CLASSES}},
         "chapters": chs,
         "known_gaps": [
             "choices a model makes while drafting are not recorded as decisions, so `decided` counts only "

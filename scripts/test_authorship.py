@@ -114,7 +114,7 @@ class TestReport(unittest.TestCase):
         self.assertEqual(c["sources"], {"rebuilt": 2, "private": 1, "missing_commit": 1, "hash_mismatch": 0})
         self.assertEqual(c["words"]["generated"], 0.5714)                   # 8 of 14
         self.assertEqual(c["words"]["expressed"], 0.4286)
-        self.assertIsNone(c["value_source"])
+        self.assertEqual(c["value_source"], {"first_party": 0, "external": 0, "unsourced": 0, "unclear": 0})
         self.assertIsNone(rep["chapters"]["book:book/chapters/02-y/index.qmd"]["words"])
         self.assertEqual(rep["book"]["words"], c["words"])
 

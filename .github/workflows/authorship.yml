@@ -8,6 +8,7 @@ on:
       - "book/**"
       - "authorship/**"
       - "scripts/authorship.py"
+      - "scripts/claims.py"
       - ".github/workflows/authorship.yml"
   push:
     branches: [main]
@@ -15,6 +16,7 @@ on:
       - "book/**"
       - "authorship/**"
       - "scripts/authorship.py"
+      - "scripts/claims.py"
       - ".github/workflows/authorship.yml"
 
 permissions:
@@ -51,7 +53,9 @@ jobs:
           print(f"- decided by the author: {pct(b['decided'])} of {b['decisions']} decisions "
                 f"({b['decisions_relayed']} carried out by Claude on his instruction)")
           print("- words: " + ", ".join(f"{k} {pct(w.get(k))}" for k in ("expressed", "paraphrased", "generated", "unattributed")))
-          print(f"- value source of claims: {b['value_source'] or 'not measured yet'}")
+          v = b["value_source"]
+          print("- value source of claims: " + ("not measured" if not v else
+                ", ".join(f"{k.replace('_', ' ')} {v[k]}" for k in ("first_party", "external", "unsourced", "unclear"))))
           EOF
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
