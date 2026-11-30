@@ -23,4 +23,7 @@ jobs:
       - uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
         with:
           install_only: true
-      - run: make -C examples/fleet-on-kind smoke
+      - name: Unit tests for the fleet's rules
+        run: make -C examples/fleet-on-kind test
+      - name: One issue in, one reviewed pull request out
+        run: make -C examples/fleet-on-kind smoke

@@ -4,7 +4,7 @@
 Draft brief, tier C: write after the demo. Bullets and references compiled from source discussions 01–08 (2026-11-16). `[LAB n]`, `[RESEARCH]`, `[PLAN]` and `[VERIFY]` mark what is still open. `vault:` paths point into the Obsidian vault.
 :::
 
-**Outcome (implied by the ToC):** one issue in, one reviewed PR out, on kind. It's not in `docs/outcomes.md` yet. `[PLAN]`
+**Outcome** ([docs/outcomes.md](../../../docs/outcomes.md)): run a fleet on a laptop that turns one issue into one reviewed pull request.
 
 ## Bullets available now
 - The demo ships an off-the-shelf harness, following the build-vs-buy advice, plus "a version of the issue-implement (and maybe other workflows) to help them understand how to implement their own versions". Shannon: "the plan" (06).
@@ -13,7 +13,7 @@ Draft brief, tier C: write after the demo. Bullets and references compiled from 
 - State the pattern before the implementation (interview).
 
 ## Placeholders
-- `[PLAN]` Everything else waits on `examples/fleet-on-kind` getting past its skeleton. Only the kind config exists today (issue 13 closed, a scaffold).
+- The example now runs (2026-11-30, *observed* in CI): `make -C examples/fleet-on-kind demo` claims issue #1 as `implementer`, opens a pull request, and gets it approved by `reviewer`; the check grades the run record *achieved*. The model is a deterministic stub by default. The chapter's prose is still to write. `[PLAN]`
 - `[LAB 1]` https://github.com/shannonlowder/agent-fleet-factory/issues/1 (shares the flow).
 
 ## References
