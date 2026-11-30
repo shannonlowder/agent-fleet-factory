@@ -34,14 +34,15 @@ check:
 	ISSUE=1 scripts/run-config.sh
 	scripts/job.sh check factory
 
-## negative: a run that must fail. Issue #2 gets a change with a file it doesn't name (FAULT=stray-file);
-## the reviewer must request changes and the check must grade it not_achieved.
+## negative: a run that must fail. A second issue gets a change with a file it doesn't name (FAULT=stray-file);
+## the reviewer must request changes, and the check must grade the latest run record not_achieved.
+## (Forgejo numbers issues and pull requests in one sequence, so the check takes the latest record, not a number.)
 negative:
 	scripts/job.sh issue factory
 	MODEL=stub FAULT=stray-file scripts/run-config.sh
 	scripts/job.sh implementer implementer
 	scripts/job.sh reviewer reviewer | tee /dev/stderr | grep -q 'REQUEST_CHANGES'
-	ISSUE=2 scripts/run-config.sh
+	scripts/run-config.sh
 	@if scripts/job.sh check factory > .negative.log 2>&1; then \
 		cat .negative.log; echo "the check passed a run it should have failed" >&2; rm -f .negative.log; exit 1; \
 	fi; cat .negative.log; grep -q '"grade": "not_achieved"' .negative.log; rc=$$?; rm -f .negative.log; exit $$rc

@@ -34,7 +34,7 @@ make down      # delete the cluster when you're done
 
    If every rule holds, it approves; otherwise it requests changes.
 5. **The check.** It grades the run record. A run is *achieved* only when one identity turned the issue into a pull request that a different identity approved. `make check` exits non-zero otherwise.
-6. **The failing run.** `make negative` opens issue #2 and injects a fault: the edit step also writes a file the issue doesn't name. The reviewer must request changes, and the check must grade the run *not_achieved*. CI runs it, so a check that passes everything would fail the build.
+6. **The failing run.** `make negative` opens a second issue and injects a fault: the edit step also writes a file the issue doesn't name. The reviewer must request changes, and the check must grade the run *not_achieved*. CI runs it, so a check that passes everything would fail the build.
 
 The code decides what happens next; the edit step only changes files.
 
@@ -53,7 +53,7 @@ The code decides what happens next; the edit step only changes files.
 | `make forge` | Start Forgejo and wait until it's ready. |
 | `make seed` | Accounts, tokens, the repository and issue #1. |
 | `make run` | The implementer step, then the reviewer step. |
-| `make negative` | The failing run: issue #2 with an injected stray file; passes only if the reviewer and the check catch it. |
+| `make negative` | The failing run: a second issue with an injected stray file; passes only if the reviewer and the check catch it. |
 | `make demo-real` | `demo` with goose and a local model (`GOOSE_MODEL`, `OLLAMA_HOST`). |
 | `make check` | Grade the outcome; exits non-zero unless it was achieved. |
 | `make demo` | `up forge seed run check`, leaving the cluster up. |

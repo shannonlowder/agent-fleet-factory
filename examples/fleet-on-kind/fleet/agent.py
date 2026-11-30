@@ -1,7 +1,7 @@
 """The fleet's steps. Each runs in a Kubernetes Job, as its own Forgejo identity:
 
   seed         (factory)      create the repository, add the two agents, open issue #1
-  issue        (factory)      open one more issue (the failing run's)
+  issue        (factory)      open one more issue (the failing run's; Forgejo shares numbers with pull requests)
   implementer  (implementer)  one pod, three containers:
       prepare      claim the oldest open unassigned issue, check out the repository, write the task
       edit-stub    the default edit step (MODEL=stub); MODEL=harness runs goose here instead
