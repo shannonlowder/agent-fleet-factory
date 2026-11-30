@@ -1,0 +1,20 @@
+        - name: edit
+          # goose 1.61.1 (ghcr.io/aaif-goose/goose), an off-the-shelf coding agent. See HARNESS.md.
+          image: ghcr.io/aaif-goose/goose@sha256:18bc66f8d2c09d739873f1117977a9e69a67c572619fdbb95503f6db7ca8ebad
+          workingDir: /work/repo
+          command: ["/bin/sh", "-c"]
+          args:
+            - '[ -f /work/task.md ] || exit 0; exec goose run --no-session --with-builtin developer -t "$(cat /work/task.md)"'
+          env:
+            - {name: GOOSE_MODE, value: auto}
+            - {name: GOOSE_MAX_TURNS, value: "30"}
+            - {name: GOOSE_DISABLE_SESSION_NAMING, value: "true"}
+            - {name: GOOSE_PROVIDER, value: ollama}
+            - name: GOOSE_MODEL
+              valueFrom:
+                configMapKeyRef: {name: fleet-run, key: GOOSE_MODEL}
+            - name: OLLAMA_HOST
+              valueFrom:
+                configMapKeyRef: {name: fleet-run, key: OLLAMA_HOST}
+          volumeMounts:
+            - {name: work, mountPath: /work}

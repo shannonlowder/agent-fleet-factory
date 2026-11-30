@@ -1,21 +1,30 @@
-"""The fleet's steps. Each runs as its own Kubernetes Job, as its own Forgejo identity:
+"""The fleet's steps. Each runs in a Kubernetes Job, as its own Forgejo identity:
 
-  seed         (factory)      create the repository, add the two agents, open the first issue
-  implementer  (implementer)  claim an open unassigned issue, ask the model for a change, push it to a branch,
-                              open a pull request, and write a run record with the outcome it intends
+  seed         (factory)      create the repository, add the two agents, open issue #1
+  issue        (factory)      open one more issue (the failing run's; Forgejo shares numbers with pull requests)
+  implementer  (implementer)  one pod, three containers:
+      prepare      claim the oldest open unassigned issue, check out the repository, write the task
+      edit-stub    the default edit step (MODEL=stub); MODEL=harness runs goose here instead
+      publish      push what the edit step changed, open the pull request, write a run record with the
+                   outcome it intends
   reviewer     (reviewer)     review each open pull request it didn't write, against fixed rules
-  check        (factory)      grade the run record: did one identity turn the issue into a pull request that
-                              another identity approved? Exits 1 when not.
+  check        (factory)      grade a run record (ISSUE, else the latest): did one identity turn the issue into a
+                              pull request that another identity approved? Exits 1 when not.
 
-The code decides what happens next; the model only writes the change. Stdlib only.
+The code decides what happens next; the edit step only changes files. Stdlib only.
+FAULT=stray-file makes edit-stub also write a file the issue doesn't name. Only `make negative` sets it, to prove
+the reviewer and the check catch a bad change.
 """
 from __future__ import annotations
 
 import base64
+import io
 import json
 import os
 import re
+import shutil
 import sys
+import tarfile
 import urllib.error
 import urllib.request
 
@@ -27,6 +36,8 @@ REPO = os.environ.get("REPO", "factory/app")
 ME = os.environ.get("IDENTITY", "")
 RECORD = "fleet-run-record"            # marks the run record comment
 INTENDED = "one identity turned issue #{n} into a pull request that a different identity approved"
+WORK = os.environ.get("WORK", "/work")
+STRAY = "STRAY.md"
 
 
 def api(method: str, path: str, body=None, ok=(200, 201, 204)):
@@ -99,31 +110,54 @@ def grade(record: dict | None, pr: dict | None, reviews: list[dict]) -> tuple[st
     return "achieved", f"pull request #{pr['number']} by {author}, approved by {', '.join(sorted(set(others)))}"
 
 
+def pick_record(records: list[dict | None], issue: str | None) -> dict | None:
+    """The run record for `issue`, or the one with the highest issue number (the API's list order isn't time)."""
+    rs = [r for r in records if r and (not issue or str(r.get("issue")) == str(issue))]
+    return max(rs, key=lambda r: int(r.get("issue") or 0)) if rs else None
+
+
 # ------------------------------------------------------------------ steps
 
-def read_file(path: str, ref: str = "main") -> str | None:
-    try:
-        got = api("GET", f"/repos/{REPO}/contents/{path}?ref={ref}")
-    except RuntimeError as exc:
-        if "HTTP 404" in str(exc):
-            return None
-        raise
-    return base64.b64decode(got["content"]).decode() if got and got.get("content") else None
-
-
 def seed() -> None:
-    owner, name = REPO.split("/")
-    api("POST", "/user/repos", {"name": name, "auto_init": True, "default_branch": "main",
+    api("POST", "/user/repos", {"name": REPO.split("/")[1], "auto_init": True, "default_branch": "main",
                                 "readme": "Default", "private": False})
     for user in ("implementer", "reviewer"):
         api("PUT", f"/repos/{REPO}/collaborators/{user}", {"permission": "write"})
-    issue = api("POST", f"/repos/{REPO}/issues", {
-        "title": "Add a greeting to the README",
-        "body": "Append this line to `README.md`:\n\n> Hello from the fleet.\n"})
-    log(f"seeded {REPO} with issue #{issue['number']}")
+    open_issue("Add a greeting to the README", "README.md", "Hello from the fleet.")
 
 
-def implementer() -> None:
+def open_issue(title: str, path: str, line: str) -> None:
+    issue = api("POST", f"/repos/{REPO}/issues", {"title": title,
+                                                  "body": f"Append this line to `{path}`:\n\n> {line}\n"})
+    log(f"opened issue #{issue['number']} in {REPO}")
+
+
+def new_issue() -> None:
+    open_issue("Add a second line to the README", "README.md", "A second line.")
+
+
+def wpath(*parts: str) -> str:
+    return os.path.join(WORK, *parts)
+
+
+def snapshot(root: str) -> dict[str, str]:
+    """{relative path: text} of every file under root."""
+    out = {}
+    for d, _, names in os.walk(root):
+        for name in names:
+            full = os.path.join(d, name)
+            with open(full, encoding="utf-8", errors="replace") as fh:
+                out[os.path.relpath(full, root)] = fh.read()
+    return out
+
+
+def changes(base: dict[str, str], now: dict[str, str]) -> list[tuple[str, str, str | None]]:
+    """[(operation, path, new content)] that turn base into now; operation is create, update or delete."""
+    out = [("update" if p in base else "create", p, t) for p, t in sorted(now.items()) if base.get(p) != t]
+    return out + [("delete", p, None) for p in sorted(base) if p not in now]
+
+
+def prepare() -> None:
     issue = claimable(api("GET", f"/repos/{REPO}/issues?state=open&type=issues&limit=50"))
     if not issue:
         log("nothing to claim")
@@ -131,22 +165,84 @@ def implementer() -> None:
     n = issue["number"]
     api("PATCH", f"/repos/{REPO}/issues/{n}", {"assignees": [ME]})
     log(f"claimed issue #{n}: {issue['title']}")
-    change = model.propose(issue, read_file)
+    req = urllib.request.Request(f"{URL}/api/v1/repos/{REPO}/archive/main.tar.gz",
+                                 headers={"Authorization": f"token {os.environ['FORGEJO_TOKEN']}"})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        data = resp.read()
+    for d in ("base", "repo"):
+        shutil.rmtree(wpath(d), ignore_errors=True)
+        with tarfile.open(fileobj=io.BytesIO(data)) as tar:
+            tar.extractall(wpath(d + ".tmp"), filter="data")
+        top = os.listdir(wpath(d + ".tmp"))[0]                  # the archive holds one folder, the repo's name
+        os.rename(wpath(d + ".tmp", top), wpath(d))
+        os.rmdir(wpath(d + ".tmp"))
+    with open(wpath("task.md"), "w", encoding="utf-8") as fh:
+        fh.write(model.task(issue))
+    with open(wpath("claim.json"), "w", encoding="utf-8") as fh:
+        json.dump(issue, fh)
+    os.chmod(WORK, 0o777)
+    for d, dirs, files in os.walk(wpath("repo")):              # the edit step runs as another user
+        for x in dirs + files:
+            os.chmod(os.path.join(d, x), 0o777 if x in dirs else 0o666)
+    os.chmod(wpath("repo"), 0o777)
+    log(f"checked out {REPO} and wrote the task")
+
+
+def claimed() -> dict | None:
+    try:
+        with open(wpath("claim.json"), encoding="utf-8") as fh:
+            return json.load(fh)
+    except FileNotFoundError:
+        return None
+
+
+def edit_stub() -> None:
+    issue = claimed()
+    if not issue:
+        return
+    def read(path):
+        try:
+            with open(wpath("repo", path), encoding="utf-8") as fh:
+                return fh.read()
+        except FileNotFoundError:
+            return None
+    change = model.stub(issue, read)
+    if os.environ.get("FAULT") == "stray-file":
+        change[STRAY] = "A file the issue didn't ask for.\n"
+    for path, text in change.items():
+        os.makedirs(os.path.dirname(wpath("repo", path)) or wpath("repo"), exist_ok=True)
+        with open(wpath("repo", path), "w", encoding="utf-8") as fh:
+            fh.write(text)
+    log(f"stub edited {', '.join(sorted(change))}")
+
+
+def publish() -> None:
+    issue = claimed()
+    if not issue:
+        return
+    n, edit = issue["number"], os.environ.get("MODEL", "stub")
+    todo = changes(snapshot(wpath("base")), snapshot(wpath("repo")))
+    if not todo:
+        api("POST", f"/repos/{REPO}/issues/{n}/comments", {"body": f"The edit step (`{edit}`) changed nothing."})
+        raise SystemExit(f"issue #{n}: the edit step changed nothing")
     branch = f"{ME}/issue-{n}"
     files = []
-    for path, content in sorted(change.items()):
-        cur = api("GET", f"/repos/{REPO}/contents/{path}?ref=main", ok=(200, 404))
-        files.append({"operation": "update" if cur else "create", "path": path,
-                      "content": base64.b64encode(content.encode()).decode(), **({"sha": cur["sha"]} if cur else {})})
+    for op, path, text in todo:
+        f = {"operation": op, "path": path}
+        if op != "create":
+            f["sha"] = api("GET", f"/repos/{REPO}/contents/{path}?ref=main")["sha"]
+        if text is not None:
+            f["content"] = base64.b64encode(text.encode()).decode()
+        files.append(f)
     api("POST", f"/repos/{REPO}/contents", {"branch": "main", "new_branch": branch, "files": files,
                                             "message": f"{issue['title']} (#{n})"})
     log(f"pushed {len(files)} file(s) to {branch}")
     pr = api("POST", f"/repos/{REPO}/pulls", {"base": "main", "head": branch, "title": issue["title"],
-                                              "body": f"Closes #{n}\n\nWritten by {ME} with model "
-                                                      f"`{os.environ.get('MODEL', 'stub')}`."})
+                                              "body": f"Closes #{n}\n\nWritten by {ME}; edit step `{edit}`."})
     log(f"opened pull request #{pr['number']}")
-    record = {"workflow": "issue-to-pr", "identity": ME, "issue": n, "pull_request": pr["number"],
-              "model": os.environ.get("MODEL", "stub"), "intended_outcome": INTENDED.format(n=n)}
+    record = {"workflow": "issue-to-pr", "identity": ME, "issue": n, "pull_request": pr["number"], "edit": edit,
+              "model": os.environ.get("GOOSE_MODEL") if edit == "harness" else None,
+              "intended_outcome": INTENDED.format(n=n)}
     api("POST", f"/repos/{REPO}/issues/{n}/comments",
         {"body": f"<!-- {RECORD} -->\nRun record\n```json\n{json.dumps(record, indent=1)}\n```"})
     log("wrote the run record")
@@ -176,16 +272,18 @@ def check() -> None:
             if f"<!-- {RECORD} -->" in c["body"]:
                 m = re.search(r"```json\n(.*?)\n```", c["body"], re.S)
                 records.append(json.loads(m.group(1)) if m else None)
-    record = records[-1] if records else None
+    record = pick_record(records, os.environ.get("ISSUE"))
     pr = reviews = None
     if record:
         pr = api("GET", f"/repos/{REPO}/pulls/{record['pull_request']}", ok=(200, 404))
         reviews = api("GET", f"/repos/{REPO}/pulls/{record['pull_request']}/reviews") if pr else []
     result, why = grade(record, pr, reviews or [])
-    print(json.dumps({"intended_outcome": (record or {}).get("intended_outcome"), "grade": result, "why": why}))
+    print(json.dumps({"issue": (record or {}).get("issue"), "intended_outcome": (record or {}).get("intended_outcome"),
+                      "grade": result, "why": why}))
     if result != "achieved":
         sys.exit(1)
 
 
 if __name__ == "__main__":
-    {"seed": seed, "implementer": implementer, "reviewer": reviewer, "check": check}[sys.argv[1]]()
+    {"seed": seed, "issue": new_issue, "prepare": prepare, "edit-stub": edit_stub, "publish": publish,
+     "reviewer": reviewer, "check": check}[sys.argv[1]]()

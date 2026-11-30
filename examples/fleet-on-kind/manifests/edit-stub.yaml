@@ -1,0 +1,10 @@
+        - name: edit
+          image: python@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+          command: ["python3", "-I", "/fleet/agent.py", "edit-stub"]
+          env:
+            - name: FAULT
+              valueFrom:
+                configMapKeyRef: {name: fleet-run, key: FAULT, optional: true}
+          volumeMounts:
+            - {name: code, mountPath: /fleet, readOnly: true}
+            - {name: work, mountPath: /work}

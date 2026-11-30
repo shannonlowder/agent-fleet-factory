@@ -1,4 +1,4 @@
-# One fleet step as a Kubernetes Job. scripts/job.sh fills in __ROLE__ and __IDENTITY__.
+# One fleet step as a Kubernetes Job (all but the implementer). scripts/job.sh fills in __ROLE__ and __IDENTITY__.
 # Each Job mounts only its own identity's token, so the implementer can't act as the reviewer.
 apiVersion: batch/v1
 kind: Job
@@ -25,18 +25,9 @@ spec:
             - name: FORGEJO_TOKEN
               valueFrom:
                 secretKeyRef: {name: token-__IDENTITY__, key: token}
-            - name: MODEL
+            - name: ISSUE
               valueFrom:
-                configMapKeyRef: {name: fleet-model, key: MODEL}
-            - name: MODEL_BASE_URL
-              valueFrom:
-                configMapKeyRef: {name: fleet-model, key: MODEL_BASE_URL, optional: true}
-            - name: MODEL_NAME
-              valueFrom:
-                configMapKeyRef: {name: fleet-model, key: MODEL_NAME, optional: true}
-            - name: MODEL_API_KEY
-              valueFrom:
-                secretKeyRef: {name: fleet-model-key, key: key, optional: true}
+                configMapKeyRef: {name: fleet-run, key: ISSUE, optional: true}
           volumeMounts:
             - {name: code, mountPath: /fleet, readOnly: true}
       volumes:
