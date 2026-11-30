@@ -1,0 +1,55 @@
+# The implementer: one pod, three containers sharing /work. scripts/job.sh fills in the edit container from
+# manifests/edit-<MODEL>.yaml. Only prepare and publish get the implementer's token: the edit step, model or
+# stub, can change files in /work/repo and nothing else.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: fleet-implementer
+  labels: {app: fleet, role: implementer}
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 1800
+  template:
+    metadata:
+      labels: {app: fleet, role: implementer}
+    spec:
+      restartPolicy: Never
+      initContainers:
+        - name: prepare
+          # python:3.13-slim
+          image: python@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+          command: ["python3", "-I", "/fleet/agent.py", "prepare"]
+          env:
+            - {name: FORGEJO_URL, value: "http://forgejo:3000"}
+            - {name: REPO, value: "factory/app"}
+            - {name: IDENTITY, value: implementer}
+            - name: FORGEJO_TOKEN
+              valueFrom:
+                secretKeyRef: {name: token-implementer, key: token}
+          volumeMounts: &mounts
+            - {name: code, mountPath: /fleet, readOnly: true}
+            - {name: work, mountPath: /work}
+__EDIT__
+      containers:
+        - name: publish
+          image: python@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+          command: ["python3", "-I", "/fleet/agent.py", "publish"]
+          env:
+            - {name: FORGEJO_URL, value: "http://forgejo:3000"}
+            - {name: REPO, value: "factory/app"}
+            - {name: IDENTITY, value: implementer}
+            - name: FORGEJO_TOKEN
+              valueFrom:
+                secretKeyRef: {name: token-implementer, key: token}
+            - name: MODEL
+              valueFrom:
+                configMapKeyRef: {name: fleet-run, key: MODEL}
+            - name: GOOSE_MODEL
+              valueFrom:
+                configMapKeyRef: {name: fleet-run, key: GOOSE_MODEL, optional: true}
+          volumeMounts: *mounts
+      volumes:
+        - name: code
+          configMap: {name: fleet-code}
+        - name: work
+          emptyDir: {}

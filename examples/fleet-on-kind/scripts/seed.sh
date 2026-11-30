@@ -19,12 +19,5 @@ done
 
 k create configmap fleet-code --from-file="$here/fleet/agent.py" --from-file="$here/fleet/model.py" \
   --dry-run=client -o yaml | k apply -f - >/dev/null
-k create configmap fleet-model --from-literal=MODEL="${MODEL:-stub}" \
-  ${MODEL_BASE_URL:+--from-literal=MODEL_BASE_URL="$MODEL_BASE_URL"} \
-  ${MODEL_NAME:+--from-literal=MODEL_NAME="$MODEL_NAME"} \
-  --dry-run=client -o yaml | k apply -f - >/dev/null
-if [ -n "${MODEL_API_KEY:-}" ]; then
-  k create secret generic fleet-model-key --from-literal=key="$MODEL_API_KEY" --dry-run=client -o yaml | k apply -f - >/dev/null
-fi
-
+"$here/scripts/run-config.sh"
 "$here/scripts/job.sh" seed factory

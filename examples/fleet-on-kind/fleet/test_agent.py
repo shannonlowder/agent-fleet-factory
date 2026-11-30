@@ -68,5 +68,34 @@ class TestGrade(unittest.TestCase):
         self.assertEqual(agent.grade(None, None, [])[0], "unknown")
 
 
+class TestWorkspace(unittest.TestCase):
+    def test_changes(self):
+        self.assertEqual(agent.changes({"a": "1", "b": "2", "c": "3"}, {"a": "1", "b": "22", "d": "4"}),
+                         [("update", "b", "22"), ("create", "d", "4"), ("delete", "c", None)])
+
+    def test_prepare_edit_publish_share_a_workspace(self):
+        import json, os, tempfile
+        work = tempfile.mkdtemp()
+        os.makedirs(os.path.join(work, "repo"))
+        with open(os.path.join(work, "repo", "README.md"), "w") as fh:
+            fh.write("# app\n")
+        with open(os.path.join(work, "claim.json"), "w") as fh:
+            json.dump(ISSUE, fh)
+        agent.WORK = work
+        try:
+            os.environ["FAULT"] = "stray-file"
+            agent.edit_stub()
+        finally:
+            os.environ.pop("FAULT")
+        now = agent.snapshot(os.path.join(work, "repo"))
+        self.assertEqual(now["README.md"], "# app\nHello from the fleet.\n")
+        self.assertIn(agent.STRAY, now)
+
+    def test_task_names_the_issue_and_forbids_publishing(self):
+        t = model.task(ISSUE)
+        self.assertIn("issue #1", t)
+        self.assertIn("Don't commit", t)
+
+
 if __name__ == "__main__":
     unittest.main()
