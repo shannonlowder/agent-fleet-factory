@@ -4,5 +4,5 @@ A book for engineers on running fleets of AI agents that do real software work, 
 
 **Status:** groundwork. The proposal and the first chapters will land here as they're ready. The title comes last.
 
-- **How it's made:** an `AUTHORSHIP.md` will describe the AI tooling used and measure what was decided and contributed by the author versus generated.
+- **How it's made:** [AUTHORSHIP.md](AUTHORSHIP.md) describes the AI tooling, and the authorship ledger measures what I decided and wrote against what was generated, on every build. [![authorship](https://github.com/shannonlowder/agent-fleet-factory/actions/workflows/authorship.yml/badge.svg)](https://github.com/shannonlowder/agent-fleet-factory/actions/workflows/authorship.yml)
 - **Licences:** prose CC BY 4.0, code Apache-2.0. See [LICENSING.md](LICENSING.md).
