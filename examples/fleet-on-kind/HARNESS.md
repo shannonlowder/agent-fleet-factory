@@ -39,3 +39,13 @@ goose runs as the implementer's middle container, between two steps that are pla
 - **publish** pushes those changes, opens the pull request, and writes the run record.
 
 The reviewer then judges the result by the same rules it applies to the stub. Changing the harness changes one container; the fleet's control flow stays the same.
+
+## Proven once, by hand (2026-11-30, *observed*)
+
+`make demo-real GOOSE_MODEL=qwen3-coder-32k:latest OLLAMA_HOST=http://host.docker.internal:11434`, run on an Apple-silicon Mac with kind 0.33.0 (node image `kindest/node:v1.37.0`) and Ollama serving qwen3-coder-32k (a 30.5B model, Q4_K_M, digest `9d3c06066e8d`):
+
+- goose listed the files, read `README.md`, and appended the line with its `edit` tool;
+- `publish` pushed one file and opened pull request #2, and the reviewer approved it;
+- the check graded the run `achieved`: "pull request #2 by implementer, approved by reviewer".
+
+The implementer's pod took 35 seconds, and the whole `make demo-real` took 91 seconds, cluster creation included. One run proves the path works; it isn't evidence of how often a model gets the change right.
