@@ -40,7 +40,7 @@ Yes, that’s the golden path.  And yes, it might look a little different from y
 So when I suggest you look at the lowest-level part of a process you can think of, I would have you look at triage, development, or review as the first process you try to develop.  Don’t try to make a single workflow that takes an issue from creation all the way to deploy.  There are too many paths to consider, and it’s too big to tackle at once.  Consider that whole process your epic.  You need to break it down into smaller chunks (stories or issues).
 
 
-The path belongs in code, not the model. A workflow “shouldn’t be a vibe” (Shannon, 2026-11-12). The order is heuristic, then decision model, then LLM (Shannon's decision, 2026-10-17). OWASP calls the same idea Least-Agency (07).
+The path belongs in code, not the model. A workflow “shouldn’t be a vibe” (Shannon, 2026-11-12). The order is heuristic, then decision model, then LLM (Shannon's decision, 2026-10-17). OWASP calls the same idea Least-Agency, its advice “to avoid unnecessary autonomy” (OWASP, *Top 10 for Agentic Applications 2026*, p. 7; PDF read 2026-11-30, sha256 a2db94cd00b08e0b3a5e5b619afe024bdbcd74503111085705e4f3dd886fcb5c; official).
 
 
 So what do I mean here?  Easy: think of any of those processes as a flowchart.  However you define that flowchart for your agent, it needs to be in code.  Code that you version control, test, deploy, etc., and no, a prompt isn’t what I’m meaning here.  Your code should be in a language to programmatically define, state, logic, flow control, etc.  I’m not going to prescribe a language or library here.  
