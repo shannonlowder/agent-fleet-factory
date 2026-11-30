@@ -9,7 +9,7 @@ forgejo() { k exec deploy/forgejo -- forgejo "$@"; }
 
 for user in factory implementer reviewer; do
   admin=(); [ "$user" = factory ] && admin=(--admin)
-  forgejo admin user create "${admin[@]}" --username "$user" --email "$user@fleet.example" \
+  forgejo admin user create ${admin[@]+"${admin[@]}"} --username "$user" --email "$user@fleet.example" \
     --password "$(head -c 24 /dev/urandom | base64 | tr -d '/+=')" --must-change-password=false >/dev/null
   token=$(forgejo admin user generate-access-token --username "$user" --token-name fleet --raw \
     --scopes write:repository,write:issue,write:user)
