@@ -50,6 +50,23 @@ jobs:
           python3 scripts/release_report.py --repo "$GITHUB_REPOSITORY" --since "$since" --out release-report.md
           cat release-report.md >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Authorship report (issue 8), kept with the edition
+        # A workflow artifact expires after 90 days; a release asset doesn't, so every edition keeps its figures.
+        run: |
+          git fetch --no-tags origin '+refs/pull/*/head:refs/remotes/origin/pull/*'
+          python3 scripts/authorship.py verify
+          python3 scripts/authorship.py report --out authorship-report.json
+          python3 - <<'PY' >> release-report.md
+          import json
+          b = json.load(open("authorship-report.json"))["book"]
+          pct = lambda v: "unknown" if v is None else f"{100 * v:.0f}%"
+          w, v = b["words"] or {}, b["value_source"] or {}
+          print("\n## Authorship (authorship-report.json)\n")
+          print(f"- decided by the author: {pct(b['decided'])} of {b['decisions']} recorded decisions")
+          print("- words: " + ", ".join(f"{k} {pct(w.get(k))}" for k in ("expressed", "paraphrased", "generated", "unattributed")))
+          print("- claims: " + (", ".join(f"{k.replace('_', ' ')} {v[k]}" for k in ("first_party", "external", "unsourced", "unclear")) if v else "not measured"))
+          PY
+
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -61,6 +78,6 @@ jobs:
             v0.*) flags+=(--prerelease) ;;
           esac
           shopt -s nullglob
-          assets=(book/_book/*.pdf book/_book/*.epub book/_book/site.zip)
+          assets=(book/_book/*.pdf book/_book/*.epub book/_book/site.zip authorship-report.json)
           gh release create "$TAG" "${assets[@]}" \
             --title "$TAG" --notes-file release-report.md --generate-notes "${flags[@]}"

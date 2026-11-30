@@ -10,7 +10,7 @@ Here's the split:
 
 **The ledger.** Every one of those events lands in an authorship ledger. [`authorship/log.jsonl`](authorship/log.jsonl) is its public copy for this book: one line per event, hash-chained so an edit or deletion shows. It holds no text. A commit's line holds the sha256 of the lines that commit added, so you can rebuild the text from git and check it. My notes and messages to the tooling stay private, so their lines carry no hash.
 
-Every build recomputes the numbers with [`scripts/authorship.py`](scripts/authorship.py) (Apache-2.0) and publishes `report.json` as a build artifact. For each chapter and for the whole book, it reports:
+Every build recomputes the numbers with [`scripts/authorship.py`](scripts/authorship.py) (Apache-2.0). Every release attaches them as `authorship-report.json`, beside the PDF and EPUB, and summarises them in the release notes, so each edition keeps its own figures. For each chapter and for the whole book, it reports:
 
 - **decided:** the share of recorded decisions that were mine;
 - **words:** each word of the chapter as it stands, classed as expressed (my wording), paraphrased, generated, or unattributed;
@@ -22,7 +22,7 @@ As of 2026-11-30 (*observed*), the whole book reads like this:
 
 - **Decided:** 100% of 44 recorded decisions were mine, and Claude carried out 9 of them on my instruction. That 100% is high for a reason: the choices a model makes while drafting aren't recorded as decisions yet.
 - **Words:** 24% of the words are mine, 76% generated. Almost all of my share is chapter 7, which I wrote; the other chapters are still drafts the tooling wrote from my briefs.
-- **Value source:** of 147 claims (a sentence with a number, a quotation, a CVE or a sourcing mark), 37 rest on my own data or words, 8 on an external source, 25 name no source, and 77 are *unclear*. A claim that names no source but is written in my own words counts as mine; the ledger says which words those are. The drafts cite a source discussion by number, such as "(03)", and a discussion holds both the source's text and my answers, so the rules can't say which one a claim rests on. [`scripts/claims.py`](scripts/claims.py) applies the rules, and you can rerun them on any chapter.
+- **Value source:** of 148 claims (a sentence with a number, a quotation, a CVE or a sourcing mark), 46 rest on my own data or words, 9 on an external source, 24 name no source, and 69 are *unclear*. A claim that names no source but is written in my own words counts as mine. Most unclear claims are still in the drafts that cite a source discussion only by number, such as "(03)". [`scripts/claims.py`](scripts/claims.py) applies the rules, and you can rerun them on any chapter.
 
 **What you can't recompute here.** Credit from my private notes is counted in my private ledger and left out of this report, so the `expressed` share here can only be lower than the true figure. The report lists each gap. Words I gave as answers or dictation that shaped a draft aren't credited yet either ([issue 8](https://github.com/shannonlowder/agent-fleet-factory/issues/8)). Appendix A will walk through all of it.
 
