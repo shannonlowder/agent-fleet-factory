@@ -1,0 +1,44 @@
+# One fleet step as a Kubernetes Job. scripts/job.sh fills in __ROLE__ and __IDENTITY__.
+# Each Job mounts only its own identity's token, so the implementer can't act as the reviewer.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: fleet-__ROLE__
+  labels: {app: fleet, role: __ROLE__}
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 300
+  template:
+    metadata:
+      labels: {app: fleet, role: __ROLE__}
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: agent
+          # python:3.13-slim
+          image: python@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+          command: ["python3", "-I", "/fleet/agent.py", "__ROLE__"]
+          env:
+            - {name: FORGEJO_URL, value: "http://forgejo:3000"}
+            - {name: REPO, value: "factory/app"}
+            - {name: IDENTITY, value: "__IDENTITY__"}
+            - name: FORGEJO_TOKEN
+              valueFrom:
+                secretKeyRef: {name: token-__IDENTITY__, key: token}
+            - name: MODEL
+              valueFrom:
+                configMapKeyRef: {name: fleet-model, key: MODEL}
+            - name: MODEL_BASE_URL
+              valueFrom:
+                configMapKeyRef: {name: fleet-model, key: MODEL_BASE_URL, optional: true}
+            - name: MODEL_NAME
+              valueFrom:
+                configMapKeyRef: {name: fleet-model, key: MODEL_NAME, optional: true}
+            - name: MODEL_API_KEY
+              valueFrom:
+                secretKeyRef: {name: fleet-model-key, key: key, optional: true}
+          volumeMounts:
+            - {name: code, mountPath: /fleet, readOnly: true}
+      volumes:
+        - name: code
+          configMap: {name: fleet-code}

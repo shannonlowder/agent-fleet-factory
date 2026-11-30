@@ -1,0 +1,47 @@
+# The forge the fleet works against: one Forgejo, SQLite, data in an emptyDir (gone with the cluster).
+# Rootless image pinned by digest. Registration is off; seed.sh creates the three accounts.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: forgejo
+  labels: {app: forgejo}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: forgejo}
+  template:
+    metadata:
+      labels: {app: forgejo}
+    spec:
+      containers:
+        - name: forgejo
+          # 15.0.12-rootless (Forgejo 15, released 2026-11-18)
+          image: data.forgejo.org/forgejo/forgejo@sha256:b670d7724274e1d5c7801b76017b7267e6e5432aa4fe8bed49f781d09476b9dd
+          ports:
+            - containerPort: 3000
+          env:
+            - {name: FORGEJO__security__INSTALL_LOCK, value: "true"}
+            - {name: FORGEJO__database__DB_TYPE, value: sqlite3}
+            - {name: FORGEJO__server__ROOT_URL, value: "http://forgejo:3000/"}
+            - {name: FORGEJO__server__HTTP_PORT, value: "3000"}
+            - {name: FORGEJO__service__DISABLE_REGISTRATION, value: "true"}
+            - {name: FORGEJO__repository__DEFAULT_BRANCH, value: main}
+            - {name: FORGEJO__actions__ENABLED, value: "false"}
+          readinessProbe:
+            httpGet: {path: /api/healthz, port: 3000}
+            periodSeconds: 3
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/gitea}
+            - {name: config, mountPath: /etc/gitea}
+      volumes:
+        - {name: data, emptyDir: {}}
+        - {name: config, emptyDir: {}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: forgejo
+spec:
+  selector: {app: forgejo}
+  ports:
+    - {port: 3000, targetPort: 3000}
