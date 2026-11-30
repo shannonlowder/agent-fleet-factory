@@ -92,6 +92,19 @@ class TestWords(unittest.TestCase):
         self.assertEqual(set(A.attribute_words("short new words", [], all_recorded=False)), {"unattributed"})
 
 
+class TestPull(unittest.TestCase):
+    def test_text_only_skips_binary_files_but_not_other_errors(self):
+        def reader(path, paginate=False, raw=False):
+            if path == "bad":
+                raise UnicodeDecodeError("utf-8", b"\x92", 0, 1, "invalid start byte")
+            return "ok"
+        wrapped = A.text_only(reader)
+        self.assertIsNone(wrapped("bad", raw=True))
+        self.assertEqual(wrapped("good", raw=True), "ok")
+        with self.assertRaises(UnicodeDecodeError):
+            wrapped("bad")                                  # a JSON read that fails is a real error
+
+
 class TestReport(unittest.TestCase):
     ART = "book:book/chapters/01-x/index.qmd"
 
