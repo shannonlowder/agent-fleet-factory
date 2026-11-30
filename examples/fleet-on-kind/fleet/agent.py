@@ -110,6 +110,12 @@ def grade(record: dict | None, pr: dict | None, reviews: list[dict]) -> tuple[st
     return "achieved", f"pull request #{pr['number']} by {author}, approved by {', '.join(sorted(set(others)))}"
 
 
+def pick_record(records: list[dict | None], issue: str | None) -> dict | None:
+    """The run record for `issue`, or the one with the highest issue number (the API's list order isn't time)."""
+    rs = [r for r in records if r and (not issue or str(r.get("issue")) == str(issue))]
+    return max(rs, key=lambda r: int(r.get("issue") or 0)) if rs else None
+
+
 # ------------------------------------------------------------------ steps
 
 def seed() -> None:
@@ -266,10 +272,7 @@ def check() -> None:
             if f"<!-- {RECORD} -->" in c["body"]:
                 m = re.search(r"```json\n(.*?)\n```", c["body"], re.S)
                 records.append(json.loads(m.group(1)) if m else None)
-    want = os.environ.get("ISSUE")
-    if want:
-        records = [r for r in records if r and str(r.get("issue")) == want]
-    record = records[-1] if records else None
+    record = pick_record(records, os.environ.get("ISSUE"))
     pr = reviews = None
     if record:
         pr = api("GET", f"/repos/{REPO}/pulls/{record['pull_request']}", ok=(200, 404))

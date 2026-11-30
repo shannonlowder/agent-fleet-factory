@@ -64,6 +64,12 @@ class TestGrade(unittest.TestCase):
                          "not_achieved")
         self.assertEqual(agent.grade({**self.REC, "identity": "someone"}, PR, ok)[0], "not_achieved")
 
+    def test_pick_record_by_issue_or_highest_number(self):
+        recs = [{"issue": 3}, None, {"issue": 1}]
+        self.assertEqual(agent.pick_record(recs, None), {"issue": 3})
+        self.assertEqual(agent.pick_record(recs, "1"), {"issue": 1})
+        self.assertIsNone(agent.pick_record(recs, "2"))
+
     def test_unknown_without_a_record(self):
         self.assertEqual(agent.grade(None, None, [])[0], "unknown")
 
