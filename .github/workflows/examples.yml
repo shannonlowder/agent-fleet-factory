@@ -15,6 +15,22 @@ permissions:
   contents: read
 
 jobs:
+  prerequisites:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
+        with:
+          install_only: true
+      - name: Appendix B's check passes on a clean runner
+        run: examples/prerequisites/check.sh
+      - name: The check fails when a prerequisite is missing
+        run: |
+          if PREREQS=no-such-command-for-this-check examples/prerequisites/check.sh; then
+            echo "the check passed with a prerequisite missing" >&2; exit 1
+          fi
+
   fleet-on-kind:
     runs-on: ubuntu-latest
     timeout-minutes: 15
