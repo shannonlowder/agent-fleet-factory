@@ -2,6 +2,8 @@
 
 **Last searched: 2026-11-27.** The search covered web pages, primary pages where they could be read, and arXiv. Items marked † could not be read at the primary page. A claim that something is "not found" means a limited search turned up nothing; it doesn't prove nothing exists. The field moves monthly, so this page is re-searched before each release ([sourcing.md](sourcing.md), rule 6).
 
+Every source named here, and whether it has been read, discussed or cited, is on the [reading list](reading-list.md).
+
 ## The gap
 
 Today I share a link to one or more articles, sometimes my own posts, but each only ever answers one question. None covers the whole topic, or lets a reader move easily from the first question to the second.
