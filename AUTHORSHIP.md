@@ -18,11 +18,11 @@ Every build recomputes the numbers with [`scripts/authorship.py`](scripts/author
 
 A chapter with no events fails the build.
 
-As of 2026-11-30 (*observed*), the whole book reads like this:
+As of 2026-12-01 (*observed*), the whole book reads like this:
 
-- **Decided:** 100% of 44 recorded decisions were mine, and Claude carried out 9 of them on my instruction. That 100% is high for a reason: the choices a model makes while drafting aren't recorded as decisions yet.
-- **Words:** 24% of the words are mine, 76% generated. Almost all of my share is chapter 7, which I wrote; the other chapters are still drafts the tooling wrote from my briefs.
-- **Value source:** of 148 claims (a sentence with a number, a quotation, a CVE or a sourcing mark), 46 rest on my own data or words, 9 on an external source, 24 name no source, and 69 are *unclear*. A claim that names no source but is written in my own words counts as mine. Most unclear claims are still in the drafts that cite a source discussion only by number, such as "(03)". [`scripts/claims.py`](scripts/claims.py) applies the rules, and you can rerun them on any chapter.
+- **Decided:** 100% of 71 recorded decisions were mine, and Claude carried out 10 of them on my instruction. That 100% is high for a reason: the choices a model makes while drafting aren't recorded as decisions yet.
+- **Words:** 27% of the words are mine (26% expressed, under 1% paraphrased), 70% generated and 4% unattributed. My share is chapter 7, which I wrote, and chapter 1, which I rewrote; the other chapters are still drafts the tooling wrote from my briefs.
+- **Value source:** of 147 claims (a sentence with a number, a quotation, a CVE or a sourcing mark), 46 rest on my own data or words, 9 on an external source, 23 name no source, and 69 are *unclear*. A claim that names no source but is written in my own words counts as mine. Most unclear claims are still in the drafts that cite a source discussion only by number, such as "(03)". [`scripts/claims.py`](scripts/claims.py) applies the rules, and you can rerun them on any chapter.
 
 **What you can't recompute here.** Credit from my private notes is counted in my private ledger and left out of this report, so the `expressed` share here can only be lower than the true figure. The report lists each gap. Words I gave as answers or dictation that shaped a draft aren't credited yet either ([issue 8](https://github.com/shannonlowder/agent-fleet-factory/issues/8)). Appendix A will walk through all of it.
 
