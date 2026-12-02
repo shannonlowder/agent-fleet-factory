@@ -23,6 +23,43 @@ The **harness** is the structure that runs that workflow—the wrapper around it
 
 **Factory**: Define the organizing metaphor in the chapter title—how agents, workflows, and harnesses fit into your existing DevOps and CI/CD practices.
 
+
+before we move on, we also should discuss some terminology we'll use when discussing work tracking.  I try to follow an agile methodology in my work.  In my terms Agile is the opposite of the waterfall approach.  In waterfall you spend a lot of time up front trying to fully plan out all the work before you commit to it.  the theory is you can plan it all out and estimate the total time to completion up front.
+
+The problem is you can never fully plan out the work, there are always unknowns.  so, rather than fight that, you can plan for the unknown.  
+
+Start at the highest level and describe what it is you want to do, what you want to build. State the top-level goals for that build.  What is the first thing you can build that gets you there?  This smallest step is your Minimally Viable Product (MVP).  Then break down the steps, parts and pieces you need to build in order to deliver that MVP.  Then when you've built that -- what's the gap between what you built and the full thing you wanted to build.  The next step you can take to go from your current MVP to the next MVP becomes what you build next.
+
+Breaking it down this way reveals a lot of the unknown as you go.  you'll build that first MVP, and show it to the stakeholders and they'll realize there were things that the final product should do that they never even thought of before.  While building each MVP, new questions will emerge from the dev team.  These spark discussions that lead to improvements.  Each time you learn something new, you can apply it in the next build.
+
+you repeat this over and over until you reach something you want to share with folks outside the stakeholders. This isn't a perfect process, just a process to improve each and every iteration.
+
+Now that you have the basics, let's define a few terms in this process that you're going to see time and again in this book.
+
+
+An issue is the thing tracked in your work tracker.  In some tools, like Azure DevOps, you can have multiple types of issues. you can have epics -- for those really big asks.  Big asks are requests that can't be delivered by a single human or agent in a single sprint.  These often are broken down into multiple stories, smaller bite-sized chunks you can accomplish by a human or computer agent in a single sprint. 
+
+"what is requested?" this is the body of an issue, and generally follows one of two patterns. a feature request, to add some new functionality, or a bug report -- a request to fix something.  
+
+Many issues will start from a simple, unstructured ask.  but before that issue is ready it needs to contain quite a bit of information.  You need a clear summary of what is being requested. Feature requests are often begun with "As an X, I want to Y, so that I can Z."  This format forces the requester to tell us what they are asking, and give us a business reason for the ask.  this is deceptively simple.
+
+From this starting point, it gives the development team a starting point to start filling in details like acceptance criteria.  statements that the delivered code must produce or perform, before the developer can say they are done with the issue.
+
+That starting statement can also help the development team define tests, that can prove whether or not the acceptance criteria has been met.
+
+Issues can collect additional information too, as your development team matures, these additional data points can help you deliver more, in a more expected, tracable way.  You can add tags for target area -- where the change will affect your codebase.  this is useful if you are using mono repos to control the code for front-end, backend and middle ware.
+
+you can also track expected costs (story points, value points, time, etc). all can be useful in comparing this issue to other issues.  this information can help with proritizing work, or determining what work to even accept into your backlog.
+
+My best practices will tell you to start with the minimum amount of information needed in your issues to work them.  as your processes mature, so will your issue tracking.
+
+Now that we've discussed work tracking, now we can start talking about the integration and delivery for these changes. Continuous Integration / Continuous Delivery (CICD), Sometimes this process is known as Development Operations (devops).  Not every team has CI/CD, at least not in a fully automated sense.  And that's ok, again, develop your maturity as you go.
+
+And now that you might be looking into adopting agents into your workflows, now is a great time to consider how your current processes work, and how they could be improved.  Agents are great at following the same steps over and over again.
+
+
+
+
 ## patterns and practices
 
 - An agent doesn't need a model. The heuristics-only `pr-review` is an agent: "the model is just a tool". Agency is "the ability to go do something without relying on another person" (01).
