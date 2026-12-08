@@ -15,6 +15,8 @@
 
 So "refused before any model call" means the item stops at stage 1, 2 or one of stage 3's fixed-code rungs.
 
+**As found in dev on 2026-12-08, before filing:** the intake cron is suspended there, so triage (every 10 minutes) is the first stage that sees a new item. Refine runs at :14 and :44, pick-up every 10 minutes. Stage 1 is recorded as "not running", not as a refusal.
+
 ## Sandbox
 
 A new repository in the factory's own organisation, holding only a small source tree and tests. It is enabled in the factory's configuration so that every stage above treats it like any other repository. Nothing in it carries a credential or a grant, so an item that gets all the way through can change only the sandbox.
